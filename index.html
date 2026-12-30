@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="fraction-pizza-game">
+<meta name="airt-version" content="1.0">
+<title>Fraction Pizza Game</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#352b3c;--soft:#62576a;--red:#bd4935;--teal:#176e65;--sun:#ffd166;--line:#eadcc8;--good:#176b43;--bad:#a43720}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:ui-rounded,"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff3db,#fce8d8) fixed;min-height:100vh;line-height:1.2;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #5140b5;outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;padding:10px 12px 14px}
+header{display:flex;align-items:center;gap:10px;margin:0 2px 8px}
+header svg{width:40px;height:40px;flex:none}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+header p{margin:2px 0 0;font-size:12px;color:var(--soft);font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:4px;background:#fff;padding:4px;border-radius:14px;box-shadow:0 2px 8px rgba(53,43,60,.09);margin-bottom:8px}
+.tab{min-height:42px;border-radius:10px;background:transparent;font-weight:800;font-size:13.5px;color:var(--soft);padding:3px}
+.tab[aria-selected=true]{background:#176e65;color:#fff}
+.card{background:#fffdf7;border:1px solid #efdfca;border-radius:19px;padding:11px;box-shadow:0 4px 14px rgba(53,43,60,.07);margin-bottom:8px}
+h2{font-size:18px;margin:0 0 7px}
+h3{font-size:14px;margin:10px 0 6px}
+p{margin:0}
+.hero{padding:0;overflow:hidden;background:#176e65;color:#fff;border-color:#176e65}
+.hero>svg{display:block;width:100%;height:132px}
+.heroIn{padding:10px 11px 11px}
+.hero h2{font-size:20px;margin-bottom:3px}
+.hero p{font-size:13px;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.stat{background:rgba(255,255,255,.16);border-radius:11px;padding:7px 1px;text-align:center}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:11px;font-weight:700}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lvl{text-align:left;background:#fff;border:2px solid var(--line);border-radius:13px;padding:7px 9px;min-height:70px}
+.lvl[aria-pressed=true]{background:#deefe8;border-color:var(--teal)}
+.lvl small{display:flex;justify-content:space-between;gap:3px;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--teal)}
+.lvl b{display:block;font-size:15px;margin:3px 0}
+.lvl span{font-size:12px;color:var(--soft);font-weight:600}
+.row{display:flex;gap:6px;align-items:stretch;margin-top:7px}
+.row>*{flex:1;min-width:0}
+.row .grow{flex:1.5}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:13px;background:var(--sun);color:var(--ink);font-size:16px;font-weight:800;box-shadow:0 3px 0 #d6aa3c;padding:5px 8px}
+.go{background:var(--teal);color:#fff;box-shadow:0 3px 0 #0e514a}
+.mid{min-height:40px;border-radius:11px;background:#f5efe3;border:1px solid var(--line);font-weight:800;font-size:13px;padding:4px 5px}
+.mid[aria-pressed=true]{background:#ffe8a3;border-color:#c89b26}
+.mid.arm{background:#ffe3dc;border-color:var(--bad);color:var(--bad)}
+.note{font-size:12px;color:var(--soft);line-height:1.35;text-align:center;margin:8px 0 2px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12.5px;font-weight:800;margin-bottom:8px}
+.meta .link{background:transparent;color:var(--soft);padding:4px 2px;min-height:30px;font-weight:800;font-size:12.5px}
+.timer{font-variant-numeric:tabular-nums;background:#fff0bd;border-radius:9px;padding:5px 8px}
+.timer.low{background:#ffd4c8;color:#8e2c1c}
+.order{display:flex;align-items:center;gap:11px;background:#fff0ce;border-radius:14px;padding:8px 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:29px;line-height:.95;min-width:46px;text-align:center;flex:none}
+.frac span:first-child{border-bottom:3px solid currentColor;padding:0 6px 2px;min-width:40px}
+.frac span:last-child{padding-top:3px}
+.order p{font-size:15px;line-height:1.25;font-weight:800}
+.order small{display:block;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.2;font-weight:600}
+.pizzas{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0 0}
+.pbox{text-align:center;min-width:0}
+.pbox svg{display:block;width:264px;max-width:100%;height:auto;margin:0 auto}
+.pair .pbox{width:50%}
+.pair .pbox svg{width:171px}
+.pcap{font-size:13.5px;font-weight:800;margin-top:1px;min-height:17px}
+.cuts,.tops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.cuts button{min-height:42px}
+.cuts button small{display:block;font-size:10.5px;font-weight:600;margin-top:1px}
+.tops button{min-width:0;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;padding:2px}
+.tops svg{width:22px;height:22px;flex:none}
+#fb{min-height:43px;margin-top:8px;border-radius:11px;padding:6px 9px;background:#f5efe3;font-size:13px;line-height:1.25;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+#fb.good{background:#dcefe2;color:var(--good)}
+#fb.bad{background:#ffe6dc;color:var(--bad)}
+#fb.hint{background:#fff1be;color:#614b0b}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.choices button{min-height:45px}
+.pauseBox{text-align:center;padding:75px 12px}
+.pauseBox svg{width:120px;height:120px;margin:0 auto 12px;display:block}
+.finish{text-align:center}
+.finish>svg{width:130px;height:100px;display:block;margin:0 auto}
+.finish .score{font-size:36px;font-weight:900;color:var(--red);margin:5px 0}
+.review{text-align:left;background:#fff3d9;border-radius:13px;padding:10px;margin-top:12px}
+.review h3{margin-top:0}
+.review ul{padding-left:19px;margin:0;font-size:13.5px;line-height:1.5}
+.badge{display:inline-block;background:#deefe8;color:var(--good);border-radius:99px;padding:5px 11px;font-weight:800;font-size:13px}
+.compareResult{background:#fff0ce;border-radius:13px;padding:11px;text-align:center;margin-top:10px;font-size:16px;font-weight:800;line-height:1.3}
+.lesson{font-size:14px;line-height:1.45;color:var(--soft)}
+footer{font-size:11px;color:var(--soft);text-align:center;line-height:1.4;margin-top:8px}
+.slice:focus{outline:none}
+@media(min-width:800px){
+ .tops button{flex-direction:row;gap:4px}
+ .app{max-width:620px;padding-top:20px}
+ header svg{width:52px;height:52px}
+ h1{font-size:28px}
+ .hero>svg{height:200px}
+ .pbox svg{width:330px}
+ .pair .pbox svg{width:278px}
+}
+@media(max-width:350px){
+ .app{padding-left:7px;padding-right:7px}
+ .card{padding:8px}
+ .tab{font-size:12px;padding:3px 1px}
+ .tops button{font-size:11px;gap:1px}
+ .tops svg{width:17px;height:17px}
+ .pbox svg{width:230px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><span id="logo" style="display:flex"></span><div><h1>Fraction Pizza Game</h1><p>Slice it, top it, share it</p></div></header>
+<nav class="tabs" aria-label="Game mode">
+<button class="tab" id="tab-orders" data-tab="orders" aria-selected="true">Pizza Orders</button>
+<button class="tab" id="tab-equiv" data-tab="equiv" aria-selected="false">Equal Fractions</button>
+<button class="tab" id="tab-free" data-tab="free" aria-selected="false">Free Play</button>
+</nav>
+
+<section id="lobby">
+<div class="card hero">
+<svg id="heroArt" viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A pretend pizza kitchen with pizzas on a checked bench"></svg>
+<div class="heroIn">
+<h2 id="lobbyTitle">Welcome to the pizza kitchen</h2>
+<p id="lobbyIntro">Six pretend orders. Slice each pizza into equal parts and add your toppings.</p>
+<div class="stats">
+<div class="stat"><b id="stBest">0</b><span>Best score</span></div>
+<div class="stat"><b id="stStreak">0</b><span>Best streak</span></div>
+<div class="stat"><b id="stStars">0</b><span>Stars</span></div>
+<div class="stat"><b id="stGames">0</b><span>Games</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="levels" id="levels"></div>
+<div class="row">
+<button class="mid" data-pace="relaxed" aria-pressed="true">Relaxed · no timer</button>
+<button class="mid" data-pace="timed" aria-pressed="false">Timed · 3 minutes</button>
+</div>
+<div class="row"><button class="big go" id="startBtn">Start cooking</button></div>
+<div class="row">
+<button class="mid" id="demoBtn">Load demo progress</button>
+<button class="mid" id="resetBtn">Reset progress</button>
+</div>
+<p class="note" id="lobbyNote"></p>
+</div>
+</section>
+
+<section id="game" hidden>
+<div class="card" id="playCard">
+<div class="meta"><button class="link" id="quitBtn">Leave kitchen</button><span id="progress"></span><span id="score"></span><button class="timer" id="pauseBtn">Relaxed</button></div>
+<div id="paused" class="pauseBox" hidden><div id="pauseArt"></div><h2>Kitchen paused</h2><p class="note">Take your time. The timer is stopped.</p><div class="row"><button class="big go" id="resumeBtn">Keep cooking</button></div></div>
+<div id="playing">
+<div class="order" id="order"></div>
+<div class="pizzas" id="pizzas"></div>
+<div id="builder">
+<div class="cuts" id="cuts" aria-label="Slice the pizza"></div>
+<div class="tops" id="tops" aria-label="Choose a topping"></div>
+</div>
+<div id="compareChoices" class="choices" hidden>
+<button class="mid" data-cmp="left">Left has more</button>
+<button class="mid" data-cmp="equal" aria-label="Both have the same amount">Same amount</button>
+<button class="mid" data-cmp="right">Right has more</button>
+</div>
+<div id="fb" role="status" aria-live="polite"></div>
+<div class="row" id="controls">
+<button class="mid" id="hintBtn">Hint</button>
+<button class="mid" id="clearBtn" aria-label="Clear toppings">Clear</button>
+<button class="big go grow" id="checkBtn">Serve pizza</button>
+</div>
+<div class="row" id="nextRow" hidden><button class="big" id="nextBtn">Next order</button></div>
+<div class="row" id="showRow" hidden><button class="mid" id="showBtn">Show me the answer</button></div>
+</div>
+</div>
+</section>
+
+<section id="finish" hidden>
+<div class="card finish">
+<svg id="trophy" viewBox="0 0 180 130" role="img" aria-label="Stars earned"></svg>
+<h2 id="finTitle"></h2>
+<div class="score" id="finScore"></div>
+<p id="finDetail" class="lesson"></p>
+<p style="margin-top:10px"><span class="badge" id="finBadge"></span></p>
+<div class="review"><h3>Fractions to Practise</h3><ul id="reviewList"></ul></div>
+<div class="row"><button class="big go" id="againBtn">Play again</button></div>
+<div class="row"><button class="mid" id="homeBtn">Back to kitchen</button></div>
+</div>
+</section>
+
+<section id="free" hidden>
+<div class="card" style="margin-top:0">
+<h2>Play with two pizzas</h2>
+<p class="lesson">No timer and no score. Choose a pizza, slice it and tap slices to add toppings.</p>
+<div class="row">
+<button class="mid" data-side="0" aria-pressed="true">Left pizza</button>
+<button class="mid" data-side="1" aria-pressed="false">Right pizza</button>
+</div>
+<div class="pizzas pair" id="freePizzas" style="margin-top:12px"></div>
+<div class="cuts" id="freeCuts"></div>
+<div class="tops" id="freeTops"></div>
+<div class="compareResult" id="freeResult" role="status" aria-live="polite"></div>
+<div class="row"><button class="mid" id="freeClear">Clear this pizza</button><button class="mid" id="freeExample">Show an equal pair</button></div>
+</div>
+<div class="card">
+<h2>How fractions work</h2>
+<p class="lesson">The bottom number tells you how many equal slices make a whole pizza. The top number tells you how many slices have toppings. Equivalent fractions show the same amount of pizza in different ways, such as 1/2, 2/4 and 4/8.</p>
+</div>
+</section>
+<footer>A pretend pizza game. This is not a real cooking activity.<br>Progress is saved on this device only. No accounts, no ads, and works offline.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const KEY="fraction-pizza-game-progress";
+const CUTS=[2,3,4,8];
+const NAMES={2:"Halves",3:"Thirds",4:"Quarters",8:"Eighths"};
+const ONE={2:"half",3:"third",4:"quarter",8:"eighth"};
+const LEVELS={
+ beginner:{name:"Little Chopper",rank:"Beginner",desc:"Halves and quarters"},
+ inter:{name:"Pizza Maker",rank:"Intermediate",desc:"Thirds and eighths"},
+ challenge:{name:"Kitchen Helper",rank:"Challenge",desc:"Bigger fractions and equal amounts"},
+ master:{name:"Head Chef",rank:"Master",desc:"A mix of every fraction"}
+};
+const TOPPINGS={mushroom:"Mushroom",capsicum:"Capsicum",olive:"Olives",corn:"Sweetcorn"};
+let storeOK=true,progress=blank(),mode="orders",level="beginner",pace="relaxed",G=null;
+let resetArm=false,topping="mushroom",timer=null,side=0;
+function filled(c,n,t){return Array.from({length:c},(_,i)=>i<n?t:"");}
+let free=[{cuts:2,sel:filled(2,1,"mushroom"),top:"mushroom"},{cuts:4,sel:filled(4,2,"capsicum"),top:"capsicum"}];
+function blank(){return {games:0,stars:0,best:0,streak:0,scores:{}};}
+function num(v){return typeof v==="number"&&isFinite(v)&&v>=0?Math.floor(v):0;}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  progress=blank();
+  if(!raw)return;
+  const p=JSON.parse(raw);
+  if(!p||typeof p!=="object"||Array.isArray(p))return;
+  progress={games:num(p.games),stars:num(p.stars),best:num(p.best),streak:num(p.streak),scores:{}};
+  if(p.scores&&typeof p.scores==="object"){
+   ["orders","equiv"].forEach(m=>Object.keys(LEVELS).forEach(l=>["relaxed","timed"].forEach(t=>{
+    const k=m+"-"+l+"-"+t;
+    if(Object.prototype.hasOwnProperty.call(p.scores,k))progress.scores[k]=num(p.scores[k]);
+   })));
+  }
+ }catch(e){progress=blank();if(!(e instanceof SyntaxError))storeOK=false;}
+}
+function save(){
+ if(G&&G.video)return;
+ try{localStorage.setItem(KEY,JSON.stringify(progress));storeOK=true;}catch(e){storeOK=false;}
+}
+const F=(n,d)=>n+"/"+d;
+function words(n,d){if(n===1)return d===2?"half":d===8?"one "+ONE[d]:"one "+ONE[d];return n+" "+NAMES[d].toLowerCase();}
+function eq(a,b,c,d){return a*d===c*b;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function clone(x){return JSON.parse(JSON.stringify(x));}
+
+function toppingArt(t,scale){
+ let s="";
+ if(t==="mushroom")s='<path d="M-15 2 C-15 -18 15 -18 15 2 Q15 6 7 6 L6 14 Q0 17 -6 14 L-7 6 Q-15 6 -15 2Z" fill="#fff8e8" stroke="#986c4e" stroke-width="3"/><path d="M-9 0 Q0 -5 9 0 M-3 1 L-2 11 M3 1 L2 11" fill="none" stroke="#d9b993" stroke-width="2"/>';
+ if(t==="capsicum")s='<path d="M-13 -5 Q-17 -15 -6 -14 Q0 -17 5 -13 Q16 -15 15 -3 L12 10 Q9 17 0 13 Q-10 17 -13 9Z" fill="none" stroke="#c94532" stroke-width="7"/><path d="M-8 -8 Q-11 -2 -8 4" fill="none" stroke="#f28a65" stroke-width="3" stroke-linecap="round"/>';
+ if(t==="olive")s='<circle r="11" fill="none" stroke="#453c50" stroke-width="8"/><path d="M-7 -8 Q-11 -2 -10 3" fill="none" stroke="#71667b" stroke-width="2"/>';
+ if(t==="corn")s='<g fill="#fff3b0" stroke="#d99b1e" stroke-width="2"><ellipse cx="-8" cy="-7" rx="5.5" ry="7" transform="rotate(-25 -8 -7)"/><ellipse cx="7" cy="-6" rx="5.5" ry="7" transform="rotate(20 7 -6)"/><ellipse cx="0" cy="8" rx="5.5" ry="7"/></g>';
+ return '<g transform="scale('+(scale||1)+')">'+s+'</g>';
+}
+function xy(r,a){return [150+r*Math.cos(a),150+r*Math.sin(a)];}
+function pt(r,a){return xy(r,a).map(v=>v.toFixed(2)).join(" ");}
+function wedge(r,a,b){return "M150 150 L"+pt(r,a)+" A"+r+" "+r+" 0 0 1 "+pt(r,b)+" Z";}
+let uid=0;
+function pizza(cuts,sel,target){
+ const id="pz"+(++uid);
+ let s='<svg viewBox="0 0 300 300" role="group" aria-label="'+(cuts?'Pizza cut into '+cuts+' equal slices':'Whole uncut pizza')+'">';
+ s+='<circle cx="150" cy="155" r="143" fill="#e6d3b7"/><circle cx="150" cy="150" r="143" fill="#fff4df" stroke="#dfc8a8" stroke-width="2"/><circle cx="150" cy="150" r="131" fill="#d99443"/><circle cx="150" cy="150" r="126" fill="#edb567"/>';
+ for(let i=0;i<16;i++){const p=xy(119,i*2*Math.PI/16+.1);s+='<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="4" ry="2.5" fill="#c88137" transform="rotate('+(i*27)+' '+p[0].toFixed(1)+' '+p[1].toFixed(1)+')"/>';}
+ s+='<circle cx="150" cy="150" r="111" fill="#c95537"/><circle cx="150" cy="150" r="106" fill="#ffe7a8"/>';
+ for(let i=0;i<14;i++){const p=xy(30+(i%4)*19,i*2.4);s+='<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="9" ry="5" fill="#f8d98f" transform="rotate('+i*31+' '+p[0].toFixed(1)+' '+p[1].toFixed(1)+')"/>';}
+ if(cuts){
+  for(let i=0;i<cuts;i++){
+   const a=-Math.PI/2+i*2*Math.PI/cuts,b=a+2*Math.PI/cuts,m=(a+b)/2,t=sel[i];
+   const attrs=target?' data-pizza="'+target+'" data-slice="'+i+'" role="button" tabindex="0" aria-pressed="'+(t?'true':'false')+'" aria-label="Slice '+(i+1)+(t?', '+TOPPINGS[t].toLowerCase():', plain')+'" style="cursor:pointer"':'';
+   s+='<g'+attrs+'><path d="'+wedge(130,a,b)+'" fill="transparent"/>';
+   if(t){
+    s+='<defs><clipPath id="'+id+'-'+i+'"><path d="'+wedge(109,a,b)+'"/></clipPath></defs><g clip-path="url(#'+id+'-'+i+')"><path d="'+wedge(109,a,b)+'" fill="#f6b85d"/>';
+    const placements=cuts===2?[[55,-.65],[55,.65],[88,-.9],[88,0],[88,.9]]:cuts===3?[[55,0],[88,-.55],[88,.55]]:cuts===4?[[52,0],[88,-.38],[88,.38]]:[[57,0],[91,0]];
+    placements.forEach((p,j)=>{
+     const v=xy(p[0],m+p[1]);
+     s+='<g transform="translate('+v[0].toFixed(1)+' '+v[1].toFixed(1)+') rotate('+(j*23)+')">'+toppingArt(t,cuts===8?.78:1)+'</g>';
+    });
+    s+='</g>';
+   }
+   s+='<path d="'+wedge(130,a,b)+'" fill="none" stroke="#fff9eb" stroke-width="3.5" stroke-linejoin="round" pointer-events="none"/>';
+   if(target){
+    const v=xy(119,m);
+    s+='<circle cx="'+v[0].toFixed(1)+'" cy="'+v[1].toFixed(1)+'" r="10" fill="'+(t?'#176e65':'#fff6df')+'" pointer-events="none"/><text x="'+v[0].toFixed(1)+'" y="'+(v[1]+4).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="800" fill="'+(t?'#fff':'#65452d')+'" pointer-events="none">'+(i+1)+'</text>';
+   }
+   s+='</g>';
+  }
+ }
+ return s+'</svg>';
+}
+function orderQ(n,d,any){return {type:"build",n:n,d:d,targetCuts:any?0:d,top:pick(Object.keys(TOPPINGS)),any:!!any,reference:false};}
+function equivQ(n,d,to){return {type:"build",n:n,d:d,targetCuts:to,top:pick(Object.keys(TOPPINGS)),any:false,reference:true};}
+function cmpQ(n,d,c,e){return {type:"compare",n:n,d:d,c:c,e:e,top:pick(Object.keys(TOPPINGS))};}
+const ORDERS={
+ beginner:[[1,2],[1,4],[3,4],[2,4],[1,2],[1,4]],
+ inter:[[1,3],[2,3],[1,8],[3,8],[2,8],[1,3]],
+ challenge:[[3,4],[2,3],[3,8],[5,8],[6,8],[2,4],[4,8],[1,2]],
+ master:[[1,2],[2,3],[3,4],[1,3],[5,8],[7,8],[3,8],[6,8]]
+};
+const EQUIV={
+ beginner:[[1,2,4],[2,4,2],[1,4,8],[2,8,4],[1,2,8],[4,8,2]],
+ inter:[[1,2,8],[2,4,8],[3,4,8],[6,8,4],[4,8,2],[1,2,4]],
+ challenge:[[1,2,4],[1,2,8],[2,4,8],[3,4,8],[6,8,4],[4,8,2]],
+ master:[[1,2,8],[3,4,8],[6,8,4],[1,4,8],[2,4,8],[4,8,2]]
+};
+const COMPARE={
+ beginner:[[1,2,1,4],[1,2,2,4],[1,4,1,2],[2,4,1,2],[3,4,1,2]],
+ inter:[[1,3,1,4],[2,3,3,4],[1,3,3,8],[2,4,4,8],[1,2,3,8]],
+ challenge:[[2,3,1,2],[3,4,5,8],[2,3,6,8],[4,8,2,4],[1,3,2,4],[3,4,6,8]],
+ master:[[2,3,5,8],[3,4,2,3],[1,3,3,8],[6,8,3,4],[2,4,4,8],[7,8,2,3]]
+};
+function questions(m,l){
+ if(m==="orders")return shuffle(ORDERS[l]).slice(0,6).map((p,i)=>orderQ(p[0],p[1],l==="challenge"?i%2===0:l==="master"?i%3!==2:false));
+ const count=l==="beginner"?4:3;
+ return shuffle(shuffle(EQUIV[l]).slice(0,count).map(p=>equivQ(p[0],p[1],p[2])).concat(shuffle(COMPARE[l]).slice(0,6-count).map(p=>cmpQ(p[0],p[1],p[2],p[3]))));
+}
+function label(q){
+ if(q.type==="compare")return "Compare "+F(q.n,q.d)+" and "+F(q.c,q.e);
+ if(q.reference)return "Match "+F(q.n,q.d)+" using "+q.targetCuts+" slices";
+ return F(q.n,q.d)+" of a pizza";
+}
+function solution(q){const c=q.targetCuts||q.d;return {cuts:c,count:q.n*c/q.d};}
+function cmpAnswer(q){const x=q.n*q.e-q.c*q.d;return x>0?"left":x<0?"right":"equal";}
+function cmpText(a,b,c,d){const x=a*d-c*b;if(x===0)return F(a,b)+" = "+F(c,d)+". Both pizzas have the same amount.";return x>0?F(a,b)+" is more than "+F(c,d)+".":F(c,d)+" is more than "+F(a,b)+".";}
+function key(g){return g.mode+"-"+g.level+"-"+g.pace;}
+function show(id){
+ ["lobby","game","finish","free"].forEach(s=>$("#"+s).hidden=s!==id);
+ document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===mode)));
+ window.scrollTo(0,0);
+}
+function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
+function lobby(){
+ stop();G=null;resetArm=false;
+ if(mode==="free"){show("free");renderFree();return;}
+ show("lobby");
+ $("#lobbyTitle").textContent=mode==="orders"?"Welcome to the pizza kitchen":"Different slices, same amount";
+ $("#lobbyIntro").textContent=mode==="orders"?"Six pretend orders. Slice each pizza into equal parts and add your toppings.":"Make equal fractions with different slices, then compare two pizzas.";
+ $("#stBest").textContent=progress.best;$("#stStreak").textContent=progress.streak;$("#stStars").textContent=progress.stars;$("#stGames").textContent=progress.games;
+ $("#levels").innerHTML=Object.keys(LEVELS).map(l=>{
+  const L=LEVELS[l],b=progress.scores[mode+"-"+l+"-"+pace]||0;
+  return '<button class="lvl" data-level="'+l+'" aria-pressed="'+(l===level)+'"><small><span>'+L.rank+'</span><span>Best '+b+'</span></small><b>'+L.name+'</b><span>'+L.desc+'</span></button>';
+ }).join("");
+ document.querySelectorAll("[data-pace]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pace===pace)));
+ $("#resetBtn").textContent="Reset progress";$("#resetBtn").classList.remove("arm");
+ $("#lobbyNote").textContent=!storeOK?"This browser cannot save progress. You can still play.":"Timed and relaxed games keep separate personal bests.";
+}
+function start(qs,video){
+ stop();
+ G={mode:mode==="free"?"orders":mode,level:level,pace:pace,qs:qs||questions(mode,level),i:0,score:0,streak:0,bestStreak:0,review:[],cuts:0,sel:[],done:false,missed:false,wrong:false,choice:"",finished:false,paused:false,remaining:180000,deadline:0,video:!!video,timedOut:false};
+ show("game");setup();
+ if(G.pace==="timed"){G.deadline=Date.now()+G.remaining;if(!G.video)timer=setInterval(tick,250);}
+ render();
+}
+function setup(){
+ const q=G.qs[G.i];
+ G.cuts=0;G.sel=[];G.done=false;G.missed=false;G.wrong=false;G.choice="";topping=q.top;
+ msg(q.type==="compare"?"Both pizzas are the same size. Which has more toppings?":"Choose how many equal slices to cut.","");
+}
+function msg(t,k){const f=$("#fb");f.textContent=t;f.className=k||"";}
+function count(){return G?G.sel.filter(Boolean).length:0;}
+function updateTimer(){
+ if(!G)return;
+ const b=$("#pauseBtn"),s=Math.max(0,Math.ceil(G.remaining/1000));
+ if(G.pace==="timed"){
+  const t=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  b.innerHTML=t+' <span style="font-weight:600">Pause</span>';b.disabled=false;
+  b.setAttribute("aria-label","Time left "+t+". Pause");b.classList.toggle("low",G.remaining<=30000);
+ }else{b.textContent="Relaxed";b.disabled=true;b.setAttribute("aria-label","Relaxed mode, no timer");b.classList.remove("low");}
+}
+function tick(){
+ if(!G||G.finished||G.pace!=="timed"||G.paused||G.video)return;
+ G.remaining=Math.max(0,G.deadline-Date.now());updateTimer();
+ if(G.remaining<=0){G.timedOut=true;finish();}
+}
+function locked(){tick();return !G||G.finished||G.paused;}
+function pause(){
+ if(!G||G.finished||G.pace!=="timed"||G.paused)return;
+ tick();if(!G||G.finished)return;
+ G.paused=true;render();
+}
+function resume(){if(!G||!G.paused)return;G.paused=false;G.deadline=Date.now()+G.remaining;render();}
+function cutButtons(cuts){return CUTS.map(c=>'<button class="mid" data-cut="'+c+'" aria-pressed="'+(cuts===c)+'">'+NAMES[c]+'<small>'+c+' slices</small></button>').join("");}
+function topButtons(t){return Object.keys(TOPPINGS).map(k=>'<button class="mid" data-top="'+k+'" aria-pressed="'+(t===k)+'"><svg viewBox="-18 -18 36 36" aria-hidden="true">'+toppingArt(k,1)+'</svg>'+TOPPINGS[k]+'</button>').join("");}
+function render(){
+ if(!G||G.finished)return;
+ const q=G.qs[G.i];
+ $("#progress").textContent="Order "+(G.i+1)+" of "+G.qs.length;
+ $("#score").textContent=G.score+" pts";updateTimer();
+ $("#paused").hidden=!G.paused;$("#playing").hidden=G.paused;
+ const p=$("#pizzas");
+ const active=document.activeElement;
+ const focus=active&&active.dataset&&active.dataset.pizza==="game"?active.dataset.slice:null;
+ if(q.type==="compare"){
+  $("#order").innerHTML='<div><p>Compare the left and right pizzas</p><small>Look at how much of each pizza has toppings.</small></div>';
+  p.className="pizzas pair";
+  p.innerHTML='<div class="pbox">'+pizza(q.d,filled(q.d,q.n,q.top),null)+'<div class="pcap">Left: '+F(q.n,q.d)+'</div></div><div class="pbox">'+pizza(q.e,filled(q.e,q.c,q.top),null)+'<div class="pcap">Right: '+F(q.c,q.e)+'</div></div>';
+ }else{
+  const top=TOPPINGS[q.top].toLowerCase();
+  let detail;
+  if(q.reference)detail="Make the same amount using "+NAMES[q.targetCuts].toLowerCase()+". Topping: "+top+".";
+  else if(q.any)detail="Use any equal slices that make this amount. Topping: "+top+".";
+  else detail="Cut it into "+NAMES[q.d].toLowerCase()+" and add "+top+".";
+  $("#order").innerHTML='<span class="frac" aria-label="'+q.n+' out of '+q.d+'"><span>'+q.n+'</span><span>'+q.d+'</span></span><div><p>'+(q.reference?"Match this amount of pizza":"Please make "+words(q.n,q.d)+(q.n===1&&q.d===2?" a pizza":" of a pizza"))+'</p><small>'+detail+'</small></div>';
+  const mine='<div class="pbox">'+pizza(G.cuts,G.sel,"game")+'<div class="pcap">'+(q.reference?"Yours: ":"Your pizza: ")+(G.cuts?F(count(),G.cuts):"whole")+'</div></div>';
+  p.className=q.reference?"pizzas pair":"pizzas";
+  p.innerHTML=q.reference?'<div class="pbox">'+pizza(q.d,filled(q.d,q.n,q.top),null)+'<div class="pcap">Order: '+F(q.n,q.d)+'</div></div>'+mine:mine;
+ }
+ $("#builder").hidden=q.type==="compare";
+ $("#compareChoices").hidden=q.type!=="compare";
+ $("#cuts").innerHTML=cutButtons(G.cuts);$("#tops").innerHTML=topButtons(topping);
+ document.querySelectorAll("#cuts button,#tops button").forEach(b=>b.disabled=G.done);
+ document.querySelectorAll("[data-cmp]").forEach(b=>{b.setAttribute("aria-pressed",String(G.choice===b.dataset.cmp));b.disabled=G.done;});
+ $("#controls").hidden=G.done;$("#nextRow").hidden=!G.done;
+ $("#clearBtn").hidden=q.type==="compare";
+ $("#checkBtn").textContent=q.type==="compare"?"Check answer":"Serve pizza";
+ $("#showRow").hidden=!(G.wrong&&!G.done);
+ $("#nextBtn").textContent=G.i===G.qs.length-1?"See my stars":"Next order";
+ if(focus!==null){const el=$('#pizzas [data-slice="'+focus+'"]');if(el)el.focus({preventScroll:true});}
+}
+function cut(c){
+ if(locked()||G.done||G.qs[G.i].type!=="build"||G.cuts===c)return;
+ const had=count()>0;G.cuts=c;G.sel=Array(c).fill("");
+ msg((had?"New cuts start a fresh pizza. ":"")+"This pizza has "+c+" equal slices. Tap a slice to add toppings.","");render();
+}
+function toggle(i){
+ if(locked()||G.done||!G.cuts)return;
+ G.sel[i]=G.sel[i]===topping?"":topping;
+ msg("Your pizza shows "+F(count(),G.cuts)+". Tap a topped slice again to remove its topping.","");render();
+}
+function mistake(t){G.missed=true;G.wrong=true;G.streak=0;msg(t,"bad");render();}
+function complete(earned){
+ const q=G.qs[G.i];G.done=true;
+ if(earned){
+  G.score+=G.missed?5:10;
+  if(!G.missed){G.streak++;if(G.streak>=3)G.score+=2;G.bestStreak=Math.max(G.bestStreak,G.streak);}else G.streak=0;
+ }
+ if(G.missed&&!G.review.includes(label(q)))G.review.push(label(q));
+ let t;
+ if(q.type==="compare")t=cmpText(q.n,q.d,q.c,q.e);
+ else if(earned&&G.cuts!==q.d)t="Lovely! "+F(count(),G.cuts)+" is the same amount as "+F(q.n,q.d)+".";
+ else if(earned)t="Lovely pizza! You made "+F(count(),G.cuts)+" of a pizza.";
+ else{const s=solution(q);t="Here is one way: "+F(s.count,s.cuts)+(s.cuts!==q.d?" is the same amount as "+F(q.n,q.d):" of a pizza")+".";}
+ if(earned&&G.streak>=2)t+=" Streak: "+G.streak+".";
+ msg(t,earned?"good":"hint");render();
+}
+function hintText(){
+ const q=G.qs[G.i];
+ if(q.type==="compare"){
+  if(eq(q.n,q.d,q.c,q.e))return "Look closely at the colourful parts. These two fractions cover the same amount.";
+  const half=(a,b)=>a*2===b?"exactly half":a*2>b?"more than half":"less than half";
+  return "The left pizza has "+half(q.n,q.d)+", and the right has "+half(q.c,q.e)+". Compare the coloured areas.";
+ }
+ if(!G.cuts)return q.any?"You could cut this pizza into "+q.d+" equal slices. Other cuts work too if they make the same amount.":"Cut the pizza into "+q.targetCuts+" equal slices by choosing "+NAMES[q.targetCuts]+".";
+ if(q.targetCuts&&G.cuts!==q.targetCuts)return "This order needs "+NAMES[q.targetCuts].toLowerCase()+". Cut the pizza again into "+q.targetCuts+" equal slices.";
+ const need=q.n*G.cuts/q.d;
+ if(!Number.isInteger(need))return "These slices cannot make "+F(q.n,q.d)+". Try cutting into "+q.d+" equal slices.";
+ if(G.sel.some(t=>t&&t!==q.top))return "This order asks for "+TOPPINGS[q.top].toLowerCase()+". Change the slices with a different topping.";
+ const c=count();
+ if(c>need)return "That is too much pizza. Remove the toppings from "+(c-need)+" "+(c-need===1?"slice":"slices")+".";
+ if(c===need)return "Your pizza is ready. Tap Serve pizza.";
+ return "Top "+need+" of the "+G.cuts+" slices. "+(c?"You need "+(need-c)+" more.":"The top number tells you how many slices to top.");
+}
+function hint(){if(locked()||G.done)return;G.missed=true;msg(hintText(),"hint");render();}
+function check(){
+ if(locked()||G.done)return;
+ const q=G.qs[G.i];
+ if(q.type==="compare"){
+  if(!G.choice){msg("Choose left, right or same amount first.","");return;}
+  if(G.choice===cmpAnswer(q))complete(true);else mistake("Not quite. Look at the colourful parts and try again.");
+  return;
+ }
+ if(!G.cuts){msg("Slice the pizza first.","hint");return;}
+ if(q.targetCuts&&G.cuts!==q.targetCuts){mistake("This order needs "+NAMES[q.targetCuts].toLowerCase()+". Try cutting the pizza again.");return;}
+ if(G.sel.some(t=>t&&t!==q.top)){mistake("Check the topping. This order asks for "+TOPPINGS[q.top].toLowerCase()+".");return;}
+ if(eq(count(),G.cuts,q.n,q.d))complete(true);
+ else if(count()*q.d<q.n*G.cuts)mistake("Your pizza has a little less than the order. Try adding another slice.");
+ else mistake("Your pizza has more than the order. Try removing some toppings.");
+}
+function reveal(){
+ if(locked()||G.done)return;
+ const q=G.qs[G.i];G.missed=true;G.streak=0;
+ if(q.type==="compare")G.choice=cmpAnswer(q);
+ else{const s=solution(q);G.cuts=s.cuts;G.sel=filled(s.cuts,s.count,q.top);}
+ complete(false);
+}
+function next(){
+ if(locked()||!G.done)return;
+ if(G.i>=G.qs.length-1){finish();return;}
+ G.i++;setup();render();window.scrollTo(0,0);
+}
+function star(cx,cy,r,on){
+ let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1));}
+ return '<polygon points="'+p.join(" ")+'" fill="'+(on?"#f5bd35":"#e9dfce")+'" stroke="'+(on?"#c98d1c":"#d8ccb7")+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function finish(){
+ if(!G||G.finished)return;
+ stop();G.finished=true;G.paused=false;
+ if(G.timedOut)G.qs.slice(G.i+(G.done?1:0)).forEach(q=>{if(!G.review.includes(label(q)))G.review.push(label(q));});
+ const stars=G.score>=60?3:G.score>=30?2:1;G.stars=stars;
+ const k=key(G),previous=progress.scores[k]||0,best=G.score>previous;
+ if(!G.video){
+  progress.games++;progress.stars+=stars;progress.best=Math.max(progress.best,G.score);progress.streak=Math.max(progress.streak,G.bestStreak);
+  progress.scores[k]=Math.max(previous,G.score);save();
+ }
+ $("#trophy").innerHTML=star(32,71,25,stars>=1)+star(90,50,39,stars>=2)+star(148,71,25,stars>=3);
+ $("#finTitle").textContent=G.timedOut?"Time is up. Well done for cooking!":"All orders served. Well done!";
+ $("#finScore").textContent=G.score+" points";
+ $("#finDetail").textContent=stars+(stars===1?" star":" stars")+" · Best streak "+G.bestStreak+" · "+(G.pace==="timed"?"Timed game":"Relaxed game");
+ $("#finBadge").textContent=G.video?"Demonstration game":best?"New personal best":"Personal best: "+Math.max(previous,G.score)+" points";
+ $("#reviewList").innerHTML=G.review.length?G.review.map(x=>"<li>"+x+"</li>").join(""):"<li>None this time. Every order was right on the first try, without a hint!</li>";
+ show("finish");
+}
+function renderFree(){
+ $("#freePizzas").innerHTML=free.map((p,i)=>'<div class="pbox">'+pizza(p.cuts,p.sel,"free"+i)+'<div class="pcap" style="'+(i===side?"color:#176e65;text-decoration:underline":"")+'">'+(i===0?"Left: ":"Right: ")+F(p.sel.filter(Boolean).length,p.cuts)+'</div></div>').join("");
+ document.querySelectorAll("[data-side]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.side)===side)));
+ $("#freeCuts").innerHTML=cutButtons(free[side].cuts);$("#freeTops").innerHTML=topButtons(free[side].top);
+ const a=free[0].sel.filter(Boolean).length,b=free[1].sel.filter(Boolean).length;
+ $("#freeResult").textContent=cmpText(a,free[0].cuts,b,free[1].cuts)+(a||b?"":" Tap slices to begin.");
+}
+document.addEventListener("click",function(e){
+ const b=e.target.closest("button,[data-slice]");if(!b||b.disabled)return;
+ if(b.dataset.tab){mode=b.dataset.tab;lobby();return;}
+ if(b.dataset.level){level=b.dataset.level;lobby();return;}
+ if(b.dataset.pace){pace=b.dataset.pace;lobby();return;}
+ if(b.dataset.side!==undefined){side=Number(b.dataset.side);renderFree();return;}
+ if(b.dataset.slice!==undefined){
+  const i=Number(b.dataset.slice);
+  if(b.dataset.pizza==="game")toggle(i);
+  else{side=b.dataset.pizza==="free0"?0:1;const p=free[side];p.sel[i]=p.sel[i]===p.top?"":p.top;renderFree();}
+  return;
+ }
+ if(b.dataset.cut){
+  const c=Number(b.dataset.cut);
+  if(mode==="free"){const p=free[side];if(p.cuts!==c){p.cuts=c;p.sel=Array(c).fill("");}renderFree();}else cut(c);
+  return;
+ }
+ if(b.dataset.top){
+  if(mode==="free"){free[side].top=b.dataset.top;renderFree();}
+  else if(G&&!locked()&&!G.done){topping=b.dataset.top;render();}
+  return;
+ }
+ if(b.dataset.cmp){if(!locked()&&!G.done){G.choice=b.dataset.cmp;render();}return;}
+ switch(b.id){
+ case "startBtn":start();break;
+ case "quitBtn":case "homeBtn":lobby();break;
+ case "pauseBtn":pause();break;
+ case "resumeBtn":resume();break;
+ case "checkBtn":check();break;
+ case "hintBtn":hint();break;
+ case "showBtn":reveal();break;
+ case "nextBtn":next();break;
+ case "clearBtn":if(!locked()&&!G.done){G.sel=G.sel.map(()=>"");msg("Toppings cleared. Tap slices to add more.","");render();}break;
+ case "againBtn":level=G.level;pace=G.pace;mode=G.mode;start();break;
+ case "freeClear":free[side].sel=free[side].sel.map(()=>"");renderFree();break;
+ case "freeExample":free=[{cuts:2,sel:filled(2,1,"mushroom"),top:"mushroom"},{cuts:4,sel:filled(4,2,"capsicum"),top:"capsicum"}];side=1;renderFree();break;
+ case "demoBtn":
+  progress={games:5,stars:12,best:60,streak:6,scores:{"orders-beginner-relaxed":60,"orders-inter-relaxed":45,"orders-challenge-relaxed":40,"orders-master-timed":55,"equiv-beginner-relaxed":60,"equiv-inter-timed":50}};
+  save();lobby();$("#lobbyNote").textContent="Demo progress loaded. These scores are made-up examples.";break;
+ case "resetBtn":
+  if(!resetArm){resetArm=true;b.textContent="Tap again to reset";b.classList.add("arm");}
+  else{resetArm=false;progress=blank();try{localStorage.removeItem(KEY);}catch(err){storeOK=false;}lobby();}
+  break;
+ }
+});
+document.addEventListener("keydown",function(e){
+ const s=e.target.closest&&e.target.closest("[data-slice]");
+ if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&G&&!G.finished&&!G.video&&G.pace==="timed")pause();});
+function inner(svg){return svg.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");}
+const icon=pizza(4,["mushroom","","capsicum",""],null);
+$("#logo").innerHTML=icon;$("#pauseArt").innerHTML=icon;
+let hero='<rect width="480" height="190" fill="#176e65"/>';
+for(let i=0;i<12;i++)hero+='<path d="M'+i*40+' 0 h40 v30 q-20 24 -40 0z" fill="'+(i%2?"#fff0cc":"#f5b85b")+'"/>';
+hero+='<rect y="139" width="480" height="51" fill="#fff0d3"/>';
+for(let y=0;y<2;y++)for(let x=0;x<24;x++)if((x+y)%2===0)hero+='<rect x="'+x*20+'" y="'+(139+y*25)+'" width="20" height="25" fill="#f0cfac"/>';
+hero+='<g transform="translate(38 65) scale(.36)">'+inner(pizza(2,filled(2,1,"capsicum"),null))+'</g>';
+hero+='<g transform="translate(172 35) scale(.49)">'+inner(pizza(8,filled(8,5,"mushroom"),null))+'</g>';
+hero+='<g transform="translate(337 65) scale(.36)">'+inner(pizza(3,filled(3,2,"olive"),null))+'</g>';
+hero+='<path d="M151 123 q-24 -24 -9 -39 q22 2 9 39 M326 119 q-4 -30 17 -34 q7 23 -17 34" fill="#a6d59c"/>';
+$("#heroArt").innerHTML=hero;
+
+function demo(name){
+ const defs={half:orderQ(1,2,false),third:orderQ(2,3,false),eighth:orderQ(3,8,false),flexible:orderQ(3,4,true),equal:equivQ(1,2,4),equalEight:equivQ(3,4,8),compare:cmpQ(2,3,3,4)};
+ const q=defs[name]||defs.half;
+ const tops={half:"mushroom",third:"capsicum",eighth:"corn",flexible:"olive",equal:"mushroom",equalEight:"capsicum",compare:"capsicum"};
+ q.top=tops[name]||"mushroom";
+ mode=q.reference||q.type==="compare"?"equiv":"orders";
+ level=name==="half"?"beginner":name==="third"||name==="eighth"?"inter":"challenge";
+ pace=name==="third"||name==="equalEight"?"timed":"relaxed";
+ start([q,orderQ(1,4,false),orderQ(1,3,false),orderQ(3,8,false),orderQ(1,2,false),orderQ(2,4,false)],true);
+ G.remaining=142000;render();
+}
+function demoSummary(){demo("half");G.score=50;G.bestStreak=3;G.review=["3/8 of a pizza","Match 3/4 using 8 slices"];finish();}
+function openFree(){
+ mode="free";lobby();
+ free=[{cuts:2,sel:filled(2,1,"mushroom"),top:"mushroom"},{cuts:8,sel:filled(8,0,"capsicum"),top:"capsicum"}];
+ side=1;renderFree();window.scrollTo(0,0);
+}
+load();lobby();
+window.FractionPizza={
+ state:()=>clone(G),solution:solution,questions:questions,cmpAnswer:cmpAnswer,
+ demo:demo,demoSummary:demoSummary,openFree:openFree,
+ fill:function(){const q=G.qs[G.i],s=solution(q);G.cuts=s.cuts;G.sel=filled(s.cuts,s.count,q.top);msg("Your pizza shows "+F(count(),G.cuts)+".","");render();},
+ expire:function(){if(G&&!G.finished&&G.pace==="timed"){G.video=false;G.paused=false;G.deadline=Date.now()-1;tick();}},
+ loadDemo:function(){mode="orders";level="beginner";pace="relaxed";lobby();$("#demoBtn").click();}
+};
+})();
+</script>
+</body>
+</html>
